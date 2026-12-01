@@ -1,6 +1,6 @@
 # SMSPVA Java SDK
 
-Official Java client for [SMSPVA](https://smspva.com/), a service for receiving verification SMS, renting phone numbers and renting private email addresses. Covers all 61 methods in Activation V2 (25), Rental (22) and Private Email (14). Requires Java 17 or later and uses Jackson and Apache HttpClient 5. This is a synchronous alpha release. Alternative API is excluded.
+Official Java client for [SMSPVA](https://smspva.com/), a service for receiving verification SMS, renting phone numbers and renting private email addresses. Covers all 62 methods in Activation V2 (25), Rental (23) and Private Email (14). Requires Java 17 or later and uses Jackson and Apache HttpClient 5. Alternative API is excluded.
 
 ## Installation
 
@@ -10,7 +10,7 @@ Add the SDK dependency to your Maven project:
 <dependency>
   <groupId>com.smspva</groupId>
   <artifactId>smspva-sdk</artifactId>
-  <version>0.1.0-alpha.3</version>
+  <version>0.1.0</version>
 </dependency>
 ```
 
@@ -72,7 +72,7 @@ The default timeout is 30 seconds per network operation, including waiting for a
 
 Apache HttpClient 5 runs with automatic retries, redirects, authentication caching and cookie handling disabled. Some paid operations use GET; the SDK makes one attempt and never repeats them automatically. If a response is lost, inspect current orders before creating another. Custom `HttpTransport` implementations must preserve these policies.
 
-This alpha exposes synchronous Java methods. It has no `CompletableFuture` facade or polling helper. For repeated SMS checks, save the order expiry once, stop at that deadline, wait at least five seconds between pending responses, and stop on terminal/transport errors. Do not reset the deadline or purchase another number as part of polling. A thread interruption observed by the transport is reported with the thread's interrupt flag restored; cancellation cannot undo an operation already accepted by SMSPVA.
+The SDK exposes synchronous Java methods. It has no `CompletableFuture` facade or polling helper. For repeated SMS checks, save the order expiry once, stop at that deadline, wait at least five seconds between pending responses, and stop on terminal/transport errors. Do not reset the deadline or purchase another number as part of polling. A thread interruption observed by the transport is reported with the thread's interrupt flag restored; cancellation cannot undo an operation already accepted by SMSPVA.
 
 For testing or advanced proxy transport, the four-argument constructor accepts a `HttpTransport` and optional base URLs keyed by `activation`, `rental` or `email`. These are application configuration, not request parameters. The client closes the supplied transport when it closes.
 
@@ -88,7 +88,7 @@ mvn install
 
 Generation reads the bundled contract and wire fixtures, then produces typed records and methods. A standalone source checkout already includes the generated files and builds without the documentation tree.
 
-Tests cover all 61 named methods and exact wire paths, HTTP verbs, parameters, auth and returned values. Local HTTP tests verify that redirects, cookies and automatic recovery of a disconnected paid GET are disabled. No production API request or purchase is made. The alpha has not been validated against paid production operations.
+Tests cover all 62 named methods and exact wire paths, HTTP verbs, parameters, auth and returned values. Local HTTP tests verify that redirects, cookies and automatic recovery of a disconnected paid GET are disabled. No production API request or purchase is made. Paid production operations have not been used for automated validation.
 
 The transport policy follows [Apache HttpClient's retry controls](https://hc.apache.org/httpcomponents-client-5.6.x/5.6.5/httpclient5/apidocs/org/apache/hc/client5/http/impl/classic/HttpClientBuilder.html); JSON handling uses [Jackson](https://github.com/FasterXML/jackson).
 
@@ -121,3 +121,9 @@ The SDK preserves `Operator`, `Country`, `Services`, `Rating` and `ServiceRating
 Call the Activation methods in this order: `repeatNumber`, `getPhoneStatus`, `startSms`, `receiveSms`. Use a number previously paid for on the same service and carry the new order ID through the remaining calls. Request a new code in the target service after starting SMS reception.
 
 HTTP 202 with NUMBER_NOT_READY includes retryAfter in seconds. For PHONE_NOT_READY, wait five seconds. Wait 30 seconds between SMS checks while the order is active. Receiving a new paid SMS can incur a charge. If the number request has an uncertain outcome, inspect current orders before retrying.
+
+## Rental pricing and partial results
+
+The SDK includes `getProlongPrice` to quote an active rental extension before paying. Send the order `id` and actual number of `days`; read `data.price` in USD. The quote does not extend the rental. See the [extension price reference](https://docs.smspva.com/en/docs/rental/prolong-price/).
+
+Use optional `operator_prices=1` with countries-by-service or data-by-provider calls to request operator tariffs. Price entries do not imply stock; inspect the corresponding counts. `catalogue_rate` can be absent when no operator has stock. Multi-service creation can return order objects and error strings in the same `data` array even when `status=1`: inspect each item and do not retry the whole purchase automatically. Responses preserve the API values, including string or integer `until` fields.
