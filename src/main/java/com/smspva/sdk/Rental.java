@@ -75,6 +75,11 @@ public final class Rental {
         if(params==null) throw new ValidationException("Request parameters must not be null");
         return transport.request("rental.getSms", params.toMap(), options);
     }
+    public JsonNode getProlongPrice(Requests.RentalGetProlongPrice params) { return getProlongPrice(params, RequestOptions.DEFAULT); }
+    public JsonNode getProlongPrice(Requests.RentalGetProlongPrice params, RequestOptions options) {
+        if(params==null) throw new ValidationException("Request parameters must not be null");
+        return transport.request("rental.getProlongPrice", params.toMap(), options);
+    }
     public JsonNode prolong(Requests.RentalProlong params) { return prolong(params, RequestOptions.DEFAULT); }
     public JsonNode prolong(Requests.RentalProlong params, RequestOptions options) {
         if(params==null) throw new ValidationException("Request parameters must not be null");

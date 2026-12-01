@@ -152,12 +152,16 @@ public final class Requests {
             return values;
         }
     }
-    public record RentalGetCountriesByService(String service, String dtype, Long dcount) implements Params {
+    public record RentalGetCountriesByService(String service, String dtype, Long dcount, Long operator_prices) implements Params {
+        public RentalGetCountriesByService(String service, String dtype, Long dcount) {
+            this(service, dtype, dcount, null);
+        }
         public Map<String,Object> toMap() {
             Map<String,Object> values=new LinkedHashMap<>();
             values.put("service", service);
             values.put("dtype", dtype);
             values.put("dcount", dcount);
+            values.put("operator_prices", operator_prices);
             return values;
         }
     }
@@ -171,13 +175,17 @@ public final class Requests {
             return values;
         }
     }
-    public record RentalGetDataWithProviders(String country, String dtype, Long dcount, String extend) implements Params {
+    public record RentalGetDataWithProviders(String country, String dtype, Long dcount, String extend, Long operator_prices) implements Params {
+        public RentalGetDataWithProviders(String country, String dtype, Long dcount, String extend) {
+            this(country, dtype, dcount, extend, null);
+        }
         public Map<String,Object> toMap() {
             Map<String,Object> values=new LinkedHashMap<>();
             values.put("country", country);
             values.put("dtype", dtype);
             values.put("dcount", dcount);
             values.put("extend", extend);
+            values.put("operator_prices", operator_prices);
             return values;
         }
     }
@@ -262,6 +270,14 @@ public final class Requests {
         public Map<String,Object> toMap() {
             Map<String,Object> values=new LinkedHashMap<>();
             values.put("id", id);
+            return values;
+        }
+    }
+    public record RentalGetProlongPrice(Long id, Long days) implements Params {
+        public Map<String,Object> toMap() {
+            Map<String,Object> values=new LinkedHashMap<>();
+            values.put("id", id);
+            values.put("days", days);
             return values;
         }
     }

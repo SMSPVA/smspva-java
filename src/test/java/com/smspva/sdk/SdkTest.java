@@ -54,7 +54,14 @@ class SdkTest {
         }
         return (JsonNode)resource.getClass().getMethod(method,request).invoke(resource,request.getDeclaredConstructor(types).newInstance(values));
     }
-    @Test void all61NamedMethodsPreserveWireAndJsonValues() throws Exception {
+    @Test void existingRentalConstructorsStillOmitOptionalOperatorPrices() {
+        var countries = new Requests.RentalGetCountriesByService("opt20", "week", 1L);
+        var providers = new Requests.RentalGetDataWithProviders("UK", "week", 1L, "1");
+        assertNull(countries.toMap().get("operator_prices"));
+        assertNull(providers.toMap().get("operator_prices"));
+        assertEquals(1L, new Requests.RentalGetDataWithProviders("UK", "week", 1L, "1", 1L).toMap().get("operator_prices"));
+    }
+    @Test void all62NamedMethodsPreserveWireAndJsonValues() throws Exception {
         Fake http=new Fake(); JsonNode contracts=contracts();
         try(SmsPva client=new SmsPva(SECRET,Duration.ofSeconds(30),http,Map.of())) {
             for(JsonNode item:cases()) {
@@ -79,7 +86,7 @@ class SdkTest {
                 assertEquals(item.get("family").asText().equals("activation") && auth?SECRET:null,request.headers().get("apikey"));
                 assertFalse(request.toString().contains(SECRET));
             }
-            assertEquals(61,http.requests.size());
+            assertEquals(62,http.requests.size());
         }
     }
     @Test void pendingAndNoStockRemainNormalResults() {

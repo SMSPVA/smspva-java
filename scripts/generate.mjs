@@ -14,7 +14,11 @@ for (const family of ['activation','rental','email']) {
     const req = cls+pascal(op.jsName);
     if (op.params.length) {
       const fields = [...op.params].sort((a,b)=>Number(b.required)-Number(a.required)).map(p=>`${p.schema.type==='integer'?'Long':'String'} ${p.name}`).join(', ');
-      requests += `    public record ${req}(${fields}) implements Params {\n        public Map<String,Object> toMap() {\n            Map<String,Object> values=new LinkedHashMap<>();\n${op.params.map(p=>`            values.put(${JSON.stringify(p.name)}, ${p.name});`).join('\n')}\n            return values;\n        }\n    }\n`;
+      const previousParams = op.params.filter(p => p.name !== 'operator_prices');
+      const legacyConstructor = previousParams.length !== op.params.length
+        ? `        public ${req}(${[...previousParams].sort((a,b)=>Number(b.required)-Number(a.required)).map(p=>`${p.schema.type==='integer'?'Long':'String'} ${p.name}`).join(', ')}) {\n            this(${[...op.params].sort((a,b)=>Number(b.required)-Number(a.required)).map(p=>p.name==='operator_prices'?'null':p.name).join(', ')});\n        }\n`
+        : '';
+      requests += `    public record ${req}(${fields}) implements Params {\n${legacyConstructor}        public Map<String,Object> toMap() {\n            Map<String,Object> values=new LinkedHashMap<>();\n${op.params.map(p=>`            values.put(${JSON.stringify(p.name)}, ${p.name});`).join('\n')}\n            return values;\n        }\n    }\n`;
       resource += `    public JsonNode ${op.jsName}(Requests.${req} params) { return ${op.jsName}(params, RequestOptions.DEFAULT); }\n    public JsonNode ${op.jsName}(Requests.${req} params, RequestOptions options) {\n        if(params==null) throw new ValidationException("Request parameters must not be null");\n        return transport.request(${JSON.stringify(key)}, params.toMap(), options);\n    }\n`;
       if (!op.params.some(p=>p.required)) resource+=`    public JsonNode ${op.jsName}() { return transport.request(${JSON.stringify(key)}, Map.of(), RequestOptions.DEFAULT); }\n`;
     } else resource += `    public JsonNode ${op.jsName}() { return ${op.jsName}(RequestOptions.DEFAULT); }\n    public JsonNode ${op.jsName}(RequestOptions options) { return transport.request(${JSON.stringify(key)}, Map.of(), options); }\n`;
@@ -26,4 +30,4 @@ requests+='}\n';
 await writeFile(new URL('Requests.java',source),requests);
 await writeFile(new URL('src/main/resources/com/smspva/sdk/contracts.json',root),JSON.stringify(manifest,null,2)+'\n');
 await writeFile(new URL('src/test/resources/cases.json',root),await readFile(new URL('../src/test/resources/cases.json',import.meta.url)));
-console.log('Generated Java request records and all 61 named methods.');
+console.log('Generated Java request records and all 62 named methods.');
