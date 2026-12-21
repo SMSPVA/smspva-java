@@ -90,7 +90,7 @@ Generation reads the bundled contract and wire fixtures, then produces typed rec
 
 Tests cover all 62 named methods and exact wire paths, HTTP verbs, parameters, auth and returned values. Local HTTP tests verify that redirects, cookies and automatic recovery of a disconnected paid GET are disabled. No production API request or purchase is made. Paid production operations have not been used for automated validation.
 
-The transport policy follows [Apache HttpClient's retry controls](https://hc.apache.org/httpcomponents-client-5.6.x/5.6.5/httpclient5/apidocs/org/apache/hc/client5/http/impl/classic/HttpClientBuilder.html); JSON handling uses [Jackson](https://github.com/FasterXML/jackson).
+The transport policy follows [Apache HttpClient's retry controls](https://javadoc.io/static/org.apache.httpcomponents.client5/httpclient5/5.6.5/org/apache/hc/client5/http/impl/classic/HttpClientBuilder.html); JSON handling uses [Jackson](https://github.com/FasterXML/jackson).
 
 ## License
 
