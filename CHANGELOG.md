@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.0
+
+- Add optional Rental `voice` and `voicecount` filters. Existing calls omit both by default.
+- Preserve voice availability by country or operator and the nullable `orders` voice flag.
+- Keep previous request constructors, including the versions without operator pricing.
+
 ## 0.1.0
 
 - Prepare the first release without a prerelease suffix.

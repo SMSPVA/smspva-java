@@ -13,11 +13,20 @@ for (const family of ['activation','rental','email']) {
   for (const [key, op] of Object.entries(manifest.operations).filter(([,v])=>v.family===family)) {
     const req = cls+pascal(op.jsName);
     if (op.params.length) {
-      const fields = [...op.params].sort((a,b)=>Number(b.required)-Number(a.required)).map(p=>`${p.schema.type==='integer'?'Long':'String'} ${p.name}`).join(', ');
-      const previousParams = op.params.filter(p => p.name !== 'operator_prices');
-      const legacyConstructor = previousParams.length !== op.params.length
-        ? `        public ${req}(${[...previousParams].sort((a,b)=>Number(b.required)-Number(a.required)).map(p=>`${p.schema.type==='integer'?'Long':'String'} ${p.name}`).join(', ')}) {\n            this(${[...op.params].sort((a,b)=>Number(b.required)-Number(a.required)).map(p=>p.name==='operator_prices'?'null':p.name).join(', ')});\n        }\n`
-        : '';
+      const ordered = [...op.params].sort((a,b)=>Number(b.required)-Number(a.required));
+      const signature = params => params.map(p=>`${p.schema.type==='integer'?'Long':'String'} ${p.name}`).join(', ');
+      const fields = signature(ordered);
+      // Rental added operator_prices, then voice or voicecount. Keep both earlier signatures.
+      let legacyConstructor = '';
+      if (family === 'rental') {
+        for (const name of ['voice', 'voicecount', 'operator_prices']) {
+          const index = ordered.findIndex(p=>p.name===name);
+          if (index < 0) continue;
+          const previous = ordered.slice(0,index);
+          const args = ordered.map((p,i)=>i<index?p.name:'null').join(', ');
+          legacyConstructor += `        public ${req}(${signature(previous)}) {\n            this(${args});\n        }\n`;
+        }
+      }
       requests += `    public record ${req}(${fields}) implements Params {\n${legacyConstructor}        public Map<String,Object> toMap() {\n            Map<String,Object> values=new LinkedHashMap<>();\n${op.params.map(p=>`            values.put(${JSON.stringify(p.name)}, ${p.name});`).join('\n')}\n            return values;\n        }\n    }\n`;
       resource += `    public JsonNode ${op.jsName}(Requests.${req} params) { return ${op.jsName}(params, RequestOptions.DEFAULT); }\n    public JsonNode ${op.jsName}(Requests.${req} params, RequestOptions options) {\n        if(params==null) throw new ValidationException("Request parameters must not be null");\n        return transport.request(${JSON.stringify(key)}, params.toMap(), options);\n    }\n`;
       if (!op.params.some(p=>p.required)) resource+=`    public JsonNode ${op.jsName}() { return transport.request(${JSON.stringify(key)}, Map.of(), RequestOptions.DEFAULT); }\n`;
