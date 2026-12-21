@@ -61,6 +61,28 @@ class SdkTest {
         assertNull(providers.toMap().get("operator_prices"));
         assertEquals(1L, new Requests.RentalGetDataWithProviders("UK", "week", 1L, "1", 1L).toMap().get("operator_prices"));
     }
+    @Test void rentalVoicePreservesPreviousConstructors() throws Exception {
+        Fake http=new Fake();
+        http.body="{\"status\":1,\"data\":[]}";
+        try(SmsPva client=new SmsPva(SECRET,Duration.ofSeconds(30),http,Map.of())) {
+            Rental rental=client.rental();
+            rental.create(new Requests.RentalCreate("week",1L,"UK","opt20","EE_UK",null));
+            rental.createMulti(new Requests.RentalCreateMulti("week",1L,"UK","opt20,opt29",null,null));
+            rental.getCountWithProviders(new Requests.RentalGetCountWithProviders("UK","week",1L));
+            rental.getDataWithProviders(new Requests.RentalGetDataWithProviders("UK","week",1L,null));
+            rental.getDataWithProviders(new Requests.RentalGetDataWithProviders("UK","week",1L,null,1L));
+            rental.getCountriesByService(new Requests.RentalGetCountriesByService("opt20","week",1L));
+            rental.getCountriesByService(new Requests.RentalGetCountriesByService("opt20","week",1L,1L));
+            for(var request:http.requests) assertFalse(request.uri().getRawQuery().contains("voice"));
+            assertEquals("1",query(http.requests.get(6).uri().getRawQuery()).get("operator_prices"));
+            rental.create(new Requests.RentalCreate("week",1L,"UK","opt20",null,null,-1L));
+            assertEquals("-1",query(http.requests.get(7).uri().getRawQuery()).get("voice"));
+            assertThrows(ValidationException.class,()->rental.create(new Requests.RentalCreate("week",1L,"UK","opt20",null,null,2L)));
+            assertThrows(ValidationException.class,()->rental.getCountWithProviders(new Requests.RentalGetCountWithProviders("UK","week",1L,-1L)));
+            assertEquals(8,http.requests.size());
+        }
+    }
+
     @Test void all62NamedMethodsPreserveWireAndJsonValues() throws Exception {
         Fake http=new Fake(); JsonNode contracts=contracts();
         try(SmsPva client=new SmsPva(SECRET,Duration.ofSeconds(30),http,Map.of())) {

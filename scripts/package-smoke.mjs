@@ -1,9 +1,12 @@
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, writeFile, readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 const root=new URL('../',import.meta.url), consumer=new URL('.checks/consumer/',root);
+const pom = await readFile(new URL('pom.xml',root),'utf8');
+const version = pom.split('<dependencies>')[0].match(/<version>([^<]+)<\/version>/)?.[1];
+if (!version) throw new Error('Missing project version');
 await mkdir(new URL('src/test/java/local/',consumer),{recursive:true});
-await writeFile(new URL('pom.xml',consumer),`<project xmlns="http://maven.apache.org/POM/4.0.0"><modelVersion>4.0.0</modelVersion><groupId>local.smoke</groupId><artifactId>consumer</artifactId><version>1</version><properties><maven.compiler.release>17</maven.compiler.release><project.build.sourceEncoding>UTF-8</project.build.sourceEncoding></properties><dependencies><dependency><groupId>com.smspva</groupId><artifactId>smspva-sdk</artifactId><version>0.1.0</version></dependency><dependency><groupId>org.junit.jupiter</groupId><artifactId>junit-jupiter</artifactId><version>5.13.4</version><scope>test</scope></dependency></dependencies><build><plugins><plugin><groupId>org.apache.maven.plugins</groupId><artifactId>maven-compiler-plugin</artifactId><version>3.16.0</version></plugin><plugin><groupId>org.apache.maven.plugins</groupId><artifactId>maven-surefire-plugin</artifactId><version>3.5.4</version></plugin></plugins></build></project>`);
+await writeFile(new URL('pom.xml',consumer),`<project xmlns="http://maven.apache.org/POM/4.0.0"><modelVersion>4.0.0</modelVersion><groupId>local.smoke</groupId><artifactId>consumer</artifactId><version>1</version><properties><maven.compiler.release>17</maven.compiler.release><project.build.sourceEncoding>UTF-8</project.build.sourceEncoding></properties><dependencies><dependency><groupId>com.smspva</groupId><artifactId>smspva-sdk</artifactId><version>${version}</version></dependency><dependency><groupId>org.junit.jupiter</groupId><artifactId>junit-jupiter</artifactId><version>5.13.4</version><scope>test</scope></dependency></dependencies><build><plugins><plugin><groupId>org.apache.maven.plugins</groupId><artifactId>maven-compiler-plugin</artifactId><version>3.16.0</version></plugin><plugin><groupId>org.apache.maven.plugins</groupId><artifactId>maven-surefire-plugin</artifactId><version>3.5.4</version></plugin></plugins></build></project>`);
 await writeFile(new URL('src/test/java/local/ConsumerTest.java',consumer),`package local;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;

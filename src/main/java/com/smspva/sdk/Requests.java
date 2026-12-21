@@ -152,9 +152,12 @@ public final class Requests {
             return values;
         }
     }
-    public record RentalGetCountriesByService(String service, String dtype, Long dcount, Long operator_prices) implements Params {
+    public record RentalGetCountriesByService(String service, String dtype, Long dcount, Long operator_prices, Long voicecount) implements Params {
+        public RentalGetCountriesByService(String service, String dtype, Long dcount, Long operator_prices) {
+            this(service, dtype, dcount, operator_prices, null);
+        }
         public RentalGetCountriesByService(String service, String dtype, Long dcount) {
-            this(service, dtype, dcount, null);
+            this(service, dtype, dcount, null, null);
         }
         public Map<String,Object> toMap() {
             Map<String,Object> values=new LinkedHashMap<>();
@@ -162,6 +165,7 @@ public final class Requests {
             values.put("dtype", dtype);
             values.put("dcount", dcount);
             values.put("operator_prices", operator_prices);
+            values.put("voicecount", voicecount);
             return values;
         }
     }
@@ -175,9 +179,12 @@ public final class Requests {
             return values;
         }
     }
-    public record RentalGetDataWithProviders(String country, String dtype, Long dcount, String extend, Long operator_prices) implements Params {
+    public record RentalGetDataWithProviders(String country, String dtype, Long dcount, String extend, Long operator_prices, Long voicecount) implements Params {
+        public RentalGetDataWithProviders(String country, String dtype, Long dcount, String extend, Long operator_prices) {
+            this(country, dtype, dcount, extend, operator_prices, null);
+        }
         public RentalGetDataWithProviders(String country, String dtype, Long dcount, String extend) {
-            this(country, dtype, dcount, extend, null);
+            this(country, dtype, dcount, extend, null, null);
         }
         public Map<String,Object> toMap() {
             Map<String,Object> values=new LinkedHashMap<>();
@@ -186,6 +193,7 @@ public final class Requests {
             values.put("dcount", dcount);
             values.put("extend", extend);
             values.put("operator_prices", operator_prices);
+            values.put("voicecount", voicecount);
             return values;
         }
     }
@@ -198,12 +206,16 @@ public final class Requests {
             return values;
         }
     }
-    public record RentalGetCountWithProviders(String country, String dtype, Long dcount) implements Params {
+    public record RentalGetCountWithProviders(String country, String dtype, Long dcount, Long voicecount) implements Params {
+        public RentalGetCountWithProviders(String country, String dtype, Long dcount) {
+            this(country, dtype, dcount, null);
+        }
         public Map<String,Object> toMap() {
             Map<String,Object> values=new LinkedHashMap<>();
             values.put("country", country);
             values.put("dtype", dtype);
             values.put("dcount", dcount);
+            values.put("voicecount", voicecount);
             return values;
         }
     }
@@ -225,7 +237,10 @@ public final class Requests {
             return values;
         }
     }
-    public record RentalCreate(String dtype, Long dcount, String country, String service, String provider, String partner_key) implements Params {
+    public record RentalCreate(String dtype, Long dcount, String country, String service, String provider, String partner_key, Long voice) implements Params {
+        public RentalCreate(String dtype, Long dcount, String country, String service, String provider, String partner_key) {
+            this(dtype, dcount, country, service, provider, partner_key, null);
+        }
         public Map<String,Object> toMap() {
             Map<String,Object> values=new LinkedHashMap<>();
             values.put("dtype", dtype);
@@ -234,10 +249,14 @@ public final class Requests {
             values.put("service", service);
             values.put("provider", provider);
             values.put("partner_key", partner_key);
+            values.put("voice", voice);
             return values;
         }
     }
-    public record RentalCreateMulti(String dtype, Long dcount, String country, String services, String provider, String partner_key) implements Params {
+    public record RentalCreateMulti(String dtype, Long dcount, String country, String services, String provider, String partner_key, Long voice) implements Params {
+        public RentalCreateMulti(String dtype, Long dcount, String country, String services, String provider, String partner_key) {
+            this(dtype, dcount, country, services, provider, partner_key, null);
+        }
         public Map<String,Object> toMap() {
             Map<String,Object> values=new LinkedHashMap<>();
             values.put("dtype", dtype);
@@ -246,6 +265,7 @@ public final class Requests {
             values.put("services", services);
             values.put("provider", provider);
             values.put("partner_key", partner_key);
+            values.put("voice", voice);
             return values;
         }
     }
