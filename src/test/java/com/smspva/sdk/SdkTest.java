@@ -61,6 +61,24 @@ class SdkTest {
         assertNull(providers.toMap().get("operator_prices"));
         assertEquals(1L, new Requests.RentalGetDataWithProviders("UK", "week", 1L, "1", 1L).toMap().get("operator_prices"));
     }
+    @Test void exclusiveIsOptIn() throws Exception {
+        Fake http=new Fake();
+        http.body="{\"status\":1,\"data\":[]}";
+        try(SmsPva client=new SmsPva(SECRET,Duration.ofSeconds(30),http,Map.of())) {
+            Rental rental=client.rental();
+            rental.getDefaultServices();
+            rental.getDefaultServices(RequestOptions.DEFAULT);
+            rental.getDataWithProviders(new Requests.RentalGetDataWithProviders("UK","week",2L,null,1L,1L));
+            for(var request:http.requests) assertFalse(request.uri().getRawQuery().contains("exclusive"));
+            for(long value : new long[]{0L,1L}) {
+                rental.getDefaultServices(new Requests.RentalGetDefaultServices(value));
+                assertEquals(Long.toString(value),query(http.requests.get(http.requests.size()-1).uri().getRawQuery()).get("exclusive"));
+            }
+            assertThrows(ValidationException.class,()->rental.getDefaultServices(new Requests.RentalGetDefaultServices(2L)));
+            assertEquals(5,http.requests.size());
+        }
+    }
+
     @Test void rentalVoicePreservesPreviousConstructors() throws Exception {
         Fake http=new Fake();
         http.body="{\"status\":1,\"data\":[]}";

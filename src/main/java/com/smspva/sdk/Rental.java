@@ -9,8 +9,13 @@ public final class Rental {
     Rental(SmsPva transport) { this.transport=transport; }
     public JsonNode getCountries() { return getCountries(RequestOptions.DEFAULT); }
     public JsonNode getCountries(RequestOptions options) { return transport.request("rental.getCountries", Map.of(), options); }
-    public JsonNode getDefaultServices() { return getDefaultServices(RequestOptions.DEFAULT); }
+    public JsonNode getDefaultServices(Requests.RentalGetDefaultServices params) { return getDefaultServices(params, RequestOptions.DEFAULT); }
+    public JsonNode getDefaultServices(Requests.RentalGetDefaultServices params, RequestOptions options) {
+        if(params==null) throw new ValidationException("Request parameters must not be null");
+        return transport.request("rental.getDefaultServices", params.toMap(), options);
+    }
     public JsonNode getDefaultServices(RequestOptions options) { return transport.request("rental.getDefaultServices", Map.of(), options); }
+    public JsonNode getDefaultServices() { return transport.request("rental.getDefaultServices", Map.of(), RequestOptions.DEFAULT); }
     public JsonNode getCountriesByService(Requests.RentalGetCountriesByService params) { return getCountriesByService(params, RequestOptions.DEFAULT); }
     public JsonNode getCountriesByService(Requests.RentalGetCountriesByService params, RequestOptions options) {
         if(params==null) throw new ValidationException("Request parameters must not be null");
