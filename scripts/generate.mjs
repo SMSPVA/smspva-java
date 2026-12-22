@@ -16,10 +16,10 @@ for (const family of ['activation','rental','email']) {
       const ordered = [...op.params].sort((a,b)=>Number(b.required)-Number(a.required));
       const signature = params => params.map(p=>`${p.schema.type==='integer'?'Long':'String'} ${p.name}`).join(', ');
       const fields = signature(ordered);
-      // Rental added operator_prices, then voice or voicecount. Keep both earlier signatures.
+      // Preserve the constructor from each release that appended optional filters.
       let legacyConstructor = '';
       if (family === 'rental') {
-        for (const name of ['voice', 'voicecount', 'operator_prices']) {
+        for (const name of ['exclusive', 'voice', 'voicecount', 'operator_prices']) {
           const index = ordered.findIndex(p=>p.name===name);
           if (index < 0) continue;
           const previous = ordered.slice(0,index);
@@ -29,6 +29,7 @@ for (const family of ['activation','rental','email']) {
       }
       requests += `    public record ${req}(${fields}) implements Params {\n${legacyConstructor}        public Map<String,Object> toMap() {\n            Map<String,Object> values=new LinkedHashMap<>();\n${op.params.map(p=>`            values.put(${JSON.stringify(p.name)}, ${p.name});`).join('\n')}\n            return values;\n        }\n    }\n`;
       resource += `    public JsonNode ${op.jsName}(Requests.${req} params) { return ${op.jsName}(params, RequestOptions.DEFAULT); }\n    public JsonNode ${op.jsName}(Requests.${req} params, RequestOptions options) {\n        if(params==null) throw new ValidationException("Request parameters must not be null");\n        return transport.request(${JSON.stringify(key)}, params.toMap(), options);\n    }\n`;
+      if (key === 'rental.getDefaultServices') resource += '    public JsonNode getDefaultServices(RequestOptions options) { return transport.request("rental.getDefaultServices", Map.of(), options); }\n';
       if (!op.params.some(p=>p.required)) resource+=`    public JsonNode ${op.jsName}() { return transport.request(${JSON.stringify(key)}, Map.of(), RequestOptions.DEFAULT); }\n`;
     } else resource += `    public JsonNode ${op.jsName}() { return ${op.jsName}(RequestOptions.DEFAULT); }\n    public JsonNode ${op.jsName}(RequestOptions options) { return transport.request(${JSON.stringify(key)}, Map.of(), options); }\n`;
   }
